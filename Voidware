@@ -1,0 +1,90 @@
+--[[
+    VOIDWARE HUB - 99 NOITES NA FLORESTA
+    Compatível com: Delta Executor (Android/Windows)
+    Funções: Auto-Magnet Recursos, Speed 1-500, Inf Jump
+]]
+
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
+local Window = Library.CreateLib("Voidware - 99 Noites", "DarkTheme")
+
+-- Variáveis de Controle
+_G.AutoWood = false
+_G.AutoMetal = false
+_G.InfJump = false
+
+-- Função para trazer os itens sem espalhar
+local function BringItems(name)
+    for _, obj in pairs(game.Workspace:GetDescendants()) do
+        if obj:IsA("BasePart") and (obj.Name:find(name) or obj.Parent.Name:find(name)) then
+            -- Verifica se o item não está já com o jogador
+            local char = game.Players.LocalPlayer.Character
+            if char and char:FindFirstChild("HumanoidRootPart") then
+                obj.CanCollide = false -- Atravessa paredes
+                obj.Anchored = true    -- Trava o item para tirar a velocidade física
+                
+                -- Teleporta o item para cima da cabeça (5 studs)
+                obj.CFrame = char.HumanoidRootPart.CFrame + Vector3.new(0, 5, 0)
+                
+                task.wait(0.05)
+                obj.Anchored = false -- Solta para o script de coleta do jogo detectar
+            end
+        end
+    end
+end
+
+-- TAB: AUTOMATIZAÇÃO
+local Tab1 = Window:NewTab("Auto Farm")
+local Section1 = Tab1:NewSection("Íman de Recursos (Não Teleporta Você)")
+
+Section1:NewToggle("Auto Coletar Madeira", "Traz madeira para cima de você", function(state)
+    _G.AutoWood = state
+    while _G.AutoWood do
+        BringItems("Wood")
+        BringItems("Log")
+        BringItems("Tree")
+        task.wait(1.5) -- Delay para não dar lag no Delta
+    end
+end)
+
+Section1:NewToggle("Auto Coletar Metal", "Traz metal para cima de você", function(state)
+    _G.AutoMetal = state
+    while _G.AutoMetal do
+        BringItems("Metal")
+        BringItems("Scrap")
+        BringItems("Iron")
+        task.wait(1.5)
+    end
+end)
+
+-- TAB: PERSONAGEM
+local Tab2 = Window:NewTab("Movimentação")
+local Section2 = Tab2:NewSection("Atributos")
+
+Section2:NewSlider("Velocidade", "Ajuste de 1 a 500", 500, 1, function(s)
+    game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = s
+end)
+
+Section2:NewToggle("Pulo Infinito", "Pule no ar", function(state)
+    _G.InfJump = state
+end)
+
+-- Lógica do Pulo Infinito (InputService)
+game:GetService("UserInputService").JumpRequest:Connect(function()
+    if _G.InfJump then
+        game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping")
+    end
+end)
+
+-- TAB: CONFIGURAÇÃO
+local Tab3 = Window:NewTab("Config")
+local Section3 = Tab3:NewSection("Interface")
+
+Section3:NewKeybind("Esconder Menu", "Fecha a UI", Enum.KeyCode.RightControl, function()
+    Library:ToggleUI()
+end)
+
+Section3:NewButton("Destruir Script", "Remove o menu", function()
+    game:GetService("CoreGui"):FindFirstChild("Voidware - 99 Noites"):Destroy()
+end)
+
+print("Voidware carregado com sucesso no Delta!")
